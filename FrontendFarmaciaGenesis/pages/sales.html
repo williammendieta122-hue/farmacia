@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Gestión de transacciones, listado histórico y registro de ventas — Farmacia Génesis"
+    />
+    <title>Ventas — Farmacia Génesis</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/x-icon" href="../assets/Icons/ventas.ico" />
+    <link rel="stylesheet" href="../css/base/globals.css" />
+    <link rel="stylesheet" href="/css/components/catalog-ui.css" />
+    <link rel="stylesheet" href="../css/components/sidebar.css" />
+    <link rel="stylesheet" href="../css/components/topbar.css" />
+    <link rel="stylesheet" href="../css/components/footer.css" />
+    <link rel="stylesheet" href="../css/layout/sales.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="app-layout">
+      <aside
+        id="sidebar-target"
+        class="main-sidebar"
+        aria-label="Navegación principal"
+      >
+        <div class="sidebar-placeholder skeleton-loader"></div>
+      </aside>
+
+      <div id="header-target" class="main-header" aria-label="Barra superior">
+        <div class="header-placeholder skeleton-loader"></div>
+      </div>
+
+      <main class="main-content sale-page-content" aria-label="Panel de ventas">
+        <header class="sale-page-header">
+          <div class="sale-page-header__text">
+            <h1 class="sale-page-header__title">Gestión de Ventas</h1>
+            <p class="sale-page-header__desc">
+              Registra nuevas transacciones de salida de inventario y consulta
+              el historial detallado de facturas.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="sale-btn sale-btn--primary"
+            id="btn-new-sale"
+          >
+            <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+            Nueva Venta
+          </button>
+        </header>
+
+        <section class="sale-history-section" aria-label="Historial de ventas">
+          <div class="sale-grid-layout">
+            <article class="sale-card" id="sales-list-card">
+              <div class="sale-card__header">
+                <div>
+                  <h2 class="sale-card__title">
+                    <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                    Historial de Ventas
+                  </h2>
+                  <p class="sale-card__subtitle">
+                    Últimas transacciones registradas
+                  </p>
+                </div>
+                <div class="sale-card__search">
+                  <i
+                    class="fa-solid fa-magnifying-glass sale-card__search-icon"
+                    aria-hidden="true"
+                  ></i>
+                  <input
+                    type="text"
+                    id="sale-search-input"
+                    class="sale-card__search-input"
+                    placeholder="Buscar por cliente o factura..."
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+              <div class="sale-table-wrapper">
+                <table class="sale-data-table" id="sales-history-table">
+                  <thead>
+                    <tr>
+                      <th>N°</th>
+                      <th>Usuario</th>
+                      <th>Cliente</th>
+                      <th>Fecha</th>
+                      <th>Total</th>
+                      <th>Estado</th>
+                      <th class="sale-col-actions">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sales-table-body"></tbody>
+                </table>
+              </div>
+              <div
+                class="sale-error-state"
+                id="sales-error-state"
+                style="display: none"
+              >
+                <i
+                  class="fa-solid fa-circle-exclamation"
+                  aria-hidden="true"
+                ></i>
+                <p>No fue posible cargar las ventas.</p>
+                <button
+                  type="button"
+                  class="sale-btn sale-btn--outline"
+                  id="btn-retry-sales"
+                >
+                  <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                  Reintentar
+                </button>
+              </div>
+            </article>
+
+            <article class="sale-card sale-detail-card" id="sale-detail-card">
+              <div class="sale-card__header">
+                <div>
+                  <h2 class="sale-card__title">
+                    <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
+                    Detalle de Venta
+                  </h2>
+                  <p class="sale-card__subtitle" id="detail-subtitle">
+                    Selecciona una venta para ver el detalle
+                  </p>
+                </div>
+              </div>
+              <div class="sale-table-wrapper">
+                <table class="sale-data-table sale-data-table--detail">
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>P. Unit.</th>
+                      <th>Cant.</th>
+                      <th>SubTotal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detail-table-body">
+                    <tr>
+                      <td colspan="4" class="sale-table__empty-state">
+                        <i
+                          class="fa-solid fa-file-invoice"
+                          aria-hidden="true"
+                        ></i>
+                        Seleccione una venta desde la lista.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div
+                class="sale-detail-summary"
+                id="detail-summary"
+                style="display: none"
+              >
+                <div class="sale-detail-summary__row">
+                  <span>Subtotal:</span>
+                  <strong id="detail-subtotal">C$ 0.00</strong>
+                </div>
+                <div class="sale-detail-summary__row">
+                  <span>Descuento:</span>
+                  <strong id="detail-discount">C$ 0.00</strong>
+                </div>
+                <div
+                  class="sale-detail-summary__row sale-detail-summary__row--total"
+                >
+                  <span>Total:</span>
+                  <strong id="detail-total">C$ 0.00</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <div id="footer-target" class="footer" aria-label="Pie de página">
+        <div class="footer-placeholder skeleton-loader"></div>
+      </div>
+
+      <div
+        id="sale-modal"
+        class="sale-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="saleModalTitle"
+        aria-hidden="true"
+      >
+        <div class="sale-modal__backdrop" data-close-modal tabindex="-1"></div>
+        <div class="sale-modal__panel">
+          <div class="sale-modal__header">
+            <div>
+              <h2 id="saleModalTitle" class="sale-modal__title">
+                <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                Registrar Nueva Venta
+              </h2>
+              <p class="sale-modal__subtitle">
+                Ingresa los datos del cliente, gestiona los productos del
+                carrito y confirma la transacción.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="sale-modal__close"
+              data-close-modal
+              aria-label="Cerrar modal"
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="sale-modal__body">
+            <section class="sale-form-panel">
+              <div class="sale-form__section">
+                <h3 class="sale-form__section-title">
+                  <i class="fa-solid fa-user" aria-hidden="true"></i>
+                  Datos del Cliente
+                </h3>
+                <div class="sale-form__row sale-form__row--2">
+                  <div class="sale-field">
+                    <label for="sale-client-name">Nombre del Cliente *</label>
+                    <input
+                      type="text"
+                      id="sale-client-name"
+                      class="sale-form-control"
+                      placeholder="Ej. Cliente común"
+                      value="Cliente común"
+                      required
+                      autocomplete="off"
+                    />
+                  </div>
+                  <div class="sale-field">
+                    <label for="sale-payment-method">Método de Pago *</label>
+                    <select
+                      id="sale-payment-method"
+                      class="sale-form-control"
+                      required
+                    >
+                      <option value="">Seleccione...</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sale-form__section">
+                <h3 class="sale-form__section-title">
+                  <i class="fa-solid fa-pills" aria-hidden="true"></i>
+                  Selección de Productos (Inventario Real)
+                </h3>
+                <div class="sale-form__row sale-form__row--product">
+                  <div class="sale-field sale-field--grow">
+                    <label for="sale-product-select">Producto</label>
+                    <select id="sale-product-select" class="sale-form-control">
+                      <option value="">Seleccione un producto...</option>
+                    </select>
+                  </div>
+                  <div class="sale-field sale-field--mini">
+                    <label for="sale-product-price">P. Venta</label>
+                    <input
+                      type="text"
+                      id="sale-product-price"
+                      class="sale-form-control"
+                      readonly
+                      placeholder="—"
+                    />
+                  </div>
+                  <div class="sale-field sale-field--mini">
+                    <label for="sale-product-stock">Stock</label>
+                    <input
+                      type="text"
+                      id="sale-product-stock"
+                      class="sale-form-control"
+                      readonly
+                      placeholder="—"
+                    />
+                  </div>
+                  <div class="sale-field sale-field--mini">
+                    <label for="sale-product-qty">Cantidad</label>
+                    <input
+                      type="number"
+                      id="sale-product-qty"
+                      class="sale-form-control"
+                      min="1"
+                      value="1"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    class="sale-btn sale-btn--success sale-btn--add-product"
+                    id="btn-add-to-cart"
+                  >
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    Agregar
+                  </button>
+                </div>
+              </div>
+
+              <div class="sale-cart-wrapper">
+                <div class="sale-cart-header">
+                  <h3 class="sale-form__section-title">
+                    <i
+                      class="fa-solid fa-basket-shopping"
+                      aria-hidden="true"
+                    ></i>
+                    Detalle del Carrito Actual
+                    <span class="sale-cart-count" id="cart-count">0</span>
+                  </h3>
+                </div>
+                <div class="sale-table-wrapper">
+                  <table class="sale-data-table sale-data-table--cart">
+                    <thead>
+                      <tr>
+                        <th>Producto</th>
+                        <th>P. Unit.</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal</th>
+                        <th style="width: 50px"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="cart-table-body">
+                      <tr>
+                        <td colspan="5" class="sale-table__empty-state">
+                          <i
+                            class="fa-solid fa-basket-shopping"
+                            aria-hidden="true"
+                          ></i>
+                          El carrito está vacío. Agrega productos para comenzar.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <aside class="sale-summary-panel">
+              <div class="sale-summary-card">
+                <h3 class="sale-summary-card__title">
+                  <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+                  Resumen de Liquidación
+                </h3>
+
+                <div class="sale-summary-field">
+                  <label for="sale-discount-input">Descuento (%)</label>
+                  <div class="sale-summary-field__row">
+                    <input
+                      type="number"
+                      id="sale-discount-input"
+                      class="sale-form-control"
+                      min="0"
+                      max="100"
+                      value="0"
+                      step="1"
+                    />
+                    <button
+                      type="button"
+                      class="sale-btn sale-btn--outline sale-btn--sm"
+                      id="btn-apply-discount"
+                    >
+                      Aplicar
+                    </button>
+                  </div>
+                </div>
+
+                <div class="sale-summary-divider"></div>
+
+                <div class="sale-summary-row">
+                  <span>Subtotal:</span>
+                  <strong id="cart-subtotal">C$ 0.00</strong>
+                </div>
+                <div class="sale-summary-row">
+                  <span>Descuento Aplicado:</span>
+                  <strong id="cart-discount-amount" class="sale-text--danger"
+                    >- C$ 0.00</strong
+                  >
+                </div>
+                <div class="sale-summary-row sale-summary-row--total">
+                  <span>Total Neto a Pagar:</span>
+                  <strong id="cart-total">C$ 0.00</strong>
+                </div>
+
+                <div class="sale-summary-actions">
+                  <button
+                    type="button"
+                    class="sale-btn sale-btn--success sale-btn--lg sale-btn--full"
+                    id="btn-complete-sale"
+                  >
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    Completar Venta
+                  </button>
+                  <button
+                    type="button"
+                    class="sale-btn sale-btn--danger sale-btn--full"
+                    data-close-modal
+                  >
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    Cancelar Transacción
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="../js/sidebar.js" defer></script>
+    <script src="../js/topbar.js" defer></script>
+    <script src="../js/footer.js" defer></script>
+    <script src="../js/sales.js" defer></script>
+  </body>
+</html>
